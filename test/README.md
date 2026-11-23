@@ -1,47 +1,31 @@
-# Sample testbench for a Tiny Tapeout project
+# Space Brain Tiny Tapeout tests
 
-This is a sample testbench for a Tiny Tapeout project. It uses [cocotb](https://docs.cocotb.org/en/stable/) to drive the DUT and check the outputs.
-See below to get started or for more information, check the [website](https://tinytapeout.com/hdl/testing/).
+The cocotb test replays all 2,000 golden samples from `sim/` and checks the public output and bidirectional pins for each valid sample. It uses a 10 MHz test clock to allow settling in the SKY130 unit-delay cell models.
 
-## Setting up
+## RTL simulation
 
-1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and replace `tt_um_example` with your module name.
-
-## How to run
-
-To run the RTL simulation:
+Run from the repository root with Icarus Verilog installed.
 
 ```sh
-make -B
+python -m pip install -r test/requirements.txt
+make -C test
+python -m cocotb_tools.check_results test/results.xml
 ```
 
-To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
+## SKY130 gate-level simulation
 
-Then run:
+After hardening, copy the powered SKY130 netlist into `test/gate_level_netlist.v` and set `PDK_ROOT` to the directory containing `sky130A`.
 
 ```sh
-make -B GATES=yes
+cp runs/wokwi/final/pnl/tt_um_space_brain.pnl.v test/gate_level_netlist.v
+make -C test GATES=yes
+python -m cocotb_tools.check_results test/results.xml
 ```
 
-If you wish to save the waveform in VCD format instead of FST format, edit tb.v to use `$dumpfile("tb.vcd");` and then run:
+The Tiny Tapeout GDS workflow installs the PDK and supplies the powered netlist for its gate-level test job.
+
+## Waveform
 
 ```sh
-make -B FST=
-```
-
-This will generate `tb.vcd` instead of `tb.fst`.
-
-## How to view the waveform file
-
-Using GTKWave
-
-```sh
-gtkwave tb.fst tb.gtkw
-```
-
-Using Surfer
-
-```sh
-surfer tb.fst
+gtkwave test/tb.fst test/tb.gtkw
 ```

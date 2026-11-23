@@ -18,6 +18,20 @@ jobs:
         with:
           pdk: sky130A
 
+      - name: Verify 17 flip-flops per TMR replica after synthesis
+        if: success() || failure()
+        shell: bash
+        run: |
+          shopt -s nullglob
+          netlists=(runs/wokwi/*-yosys-synthesis/tt_um_space_brain.nl.v)
+          test "${#netlists[@]}" -eq 1
+          python3 scripts/verify_tmr_netlist.py --expected-ffs 17 "${netlists[0]}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify 17 flip-flops per TMR replica after routing
+        shell: bash
+        run: |
+          python3 scripts/verify_tmr_netlist.py --expected-ffs 17 runs/wokwi/final/nl/tt_um_space_brain.nl.v | tee -a "$GITHUB_STEP_SUMMARY"
+
   precheck:
     needs: gds
     runs-on: ubuntu-24.04

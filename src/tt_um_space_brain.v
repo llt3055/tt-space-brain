@@ -21,7 +21,7 @@ module tt_um_space_brain (
     (* keep = "true", DONT_TOUCH = "TRUE" *) wire alarm_raw_a, alarm_b, alarm_c;
     (* keep = "true", DONT_TOUCH = "TRUE" *) wire [7:0] tmr_v_mem_voted, tmr_prev_voted;
     (* keep = "true", DONT_TOUCH = "TRUE" *) wire spike_pulse_voted, alarm_tmr_voted;
-    (* keep = "true", DONT_TOUCH = "TRUE" *) wire v_mem_mismatch, prev_mismatch;
+    (* keep = "true", DONT_TOUCH = "TRUE" *) wire [7:0] v_mem_mismatch, prev_mismatch;
     (* keep = "true", DONT_TOUCH = "TRUE" *) wire spike_mismatch, alarm_mismatch;
     (* keep = "true", DONT_TOUCH = "TRUE" *) wire tmr_mismatch_flag;
 
@@ -58,27 +58,36 @@ module tt_um_space_brain (
         .prev_sample(prev_c), .v_mem(v_mem_c), .spike(spike_c), .alarm(alarm_c)
     );
 
-    (* keep_hierarchy = "yes", keep = "true", DONT_TOUCH = "TRUE" *)
-    tmr_voter #(.WIDTH(8)) u_tmr_voter_v_mem (
-        .a(v_mem_a), .b(v_mem_b), .c(v_mem_c), .out(tmr_v_mem_voted), .mismatch(v_mem_mismatch)
-    );
+    // Use scalar voters so preserved Yosys modules retain the public type name.
+    // LibreLane counts parameter-derived module names as unmapped primitives.
+    genvar bit_index;
+    generate
+        for (bit_index = 0; bit_index < 8; bit_index = bit_index + 1) begin : gen_state_voters
+            (* keep_hierarchy = "yes", keep = "true", DONT_TOUCH = "TRUE" *)
+            tmr_voter u_tmr_voter_v_mem (
+                .a(v_mem_a[bit_index]), .b(v_mem_b[bit_index]), .c(v_mem_c[bit_index]),
+                .out(tmr_v_mem_voted[bit_index]), .mismatch(v_mem_mismatch[bit_index])
+            );
+
+            (* keep_hierarchy = "yes", keep = "true", DONT_TOUCH = "TRUE" *)
+            tmr_voter u_tmr_voter_prev (
+                .a(prev_a[bit_index]), .b(prev_b[bit_index]), .c(prev_c[bit_index]),
+                .out(tmr_prev_voted[bit_index]), .mismatch(prev_mismatch[bit_index])
+            );
+        end
+    endgenerate
 
     (* keep_hierarchy = "yes", keep = "true", DONT_TOUCH = "TRUE" *)
-    tmr_voter #(.WIDTH(8)) u_tmr_voter_prev (
-        .a(prev_a), .b(prev_b), .c(prev_c), .out(tmr_prev_voted), .mismatch(prev_mismatch)
-    );
-
-    (* keep_hierarchy = "yes", keep = "true", DONT_TOUCH = "TRUE" *)
-    tmr_voter #(.WIDTH(1)) u_tmr_voter_spike (
+    tmr_voter u_tmr_voter_spike (
         .a(spike_a), .b(spike_b), .c(spike_c), .out(spike_pulse_voted), .mismatch(spike_mismatch)
     );
 
     (* keep_hierarchy = "yes", keep = "true", DONT_TOUCH = "TRUE" *)
-    tmr_voter #(.WIDTH(1)) u_tmr_voter_alarm (
+    tmr_voter u_tmr_voter_alarm (
         .a(alarm_raw_a), .b(alarm_b), .c(alarm_c), .out(alarm_tmr_voted), .mismatch(alarm_mismatch)
     );
 
-    assign tmr_mismatch_flag = v_mem_mismatch | prev_mismatch | spike_mismatch | alarm_mismatch;
+    assign tmr_mismatch_flag = (|v_mem_mismatch) | (|prev_mismatch) | spike_mismatch | alarm_mismatch;
     assign uo_out = {v_mem_a[7:4], spike_pulse_voted, tmr_mismatch_flag, alarm_raw_a, alarm_tmr_voted};
     assign uio_out = 8'h00;
     assign uio_oe = 8'h00;
