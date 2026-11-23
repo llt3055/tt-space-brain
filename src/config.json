@@ -4,6 +4,7 @@
   "SYNTH_HIERARCHY_MODE": "keep",
   "SYNTH_AUTONAME": true,
   "RSZ_DONT_TOUCH_RX": "u_core_[abc]|tmr_voter|sync_ff",
+  "RUN_POST_GPL_DESIGN_REPAIR": false,
   "FP_SIZING": "absolute",
   "TOP_MARGIN_MULT": 1,
   "BOTTOM_MARGIN_MULT": 1,
