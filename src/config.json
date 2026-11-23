@@ -3,7 +3,7 @@
   "CLOCK_PERIOD": 20,
   "SYNTH_HIERARCHY_MODE": "keep",
   "SYNTH_AUTONAME": true,
-  "RSZ_DONT_TOUCH_RX": "^u_core_[abc]/(prev_sample|v_mem|spike)_[^/]*_Q(_[0-9]+)?$|u_tmr_voter",
+  "RSZ_DONT_TOUCH_RX": "^u_core_[abc]$|u_tmr_voter",
   "RUN_POST_GPL_DESIGN_REPAIR": true,
   "RUN_POST_CTS_RESIZER_TIMING": true,
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.02,
