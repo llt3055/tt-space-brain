@@ -1,56 +1,44 @@
-# Tiny Tapeout project information
 project:
-  title:        ""      # Project title
-  author:       ""      # Your name
-  discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  ""      # One line description of what your project does
-  language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
-  clock_hz:     0       # Clock frequency in Hz (or 0 if not applicable)
-
-  # How many tiles your design occupies? A single tile is about 167x108 uM.
-  tiles: "1x1"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 6x2 or 8x2
-
-  # Your top module name must start with "tt_um_". Make it unique by including your github username:
-  top_module:  "tt_um_example"
-
-  # List your project's source files here.
-  # Source files must be in ./src and you must list each source file separately, one per line.
-  # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
+  title: "Space Brain"
+  author: "Space Brain contributors"
+  discord: ""
+  description: "Triple-redundant event-driven vibration and fault detector"
+  language: "Verilog"
+  clock_hz: 50000000
+  tiles: "2x2"
+  top_module: "tt_um_space_brain"
   source_files:
-    - "project.v"
+    - "async_sensor_capture.v"
+    - "event_lif_core.v"
+    - "tmr_voter.v"
+    - "tt_um_space_brain.v"
 
-# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
-# This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
-  # Inputs
-  ui[0]: ""
-  ui[1]: ""
-  ui[2]: ""
-  ui[3]: ""
-  ui[4]: ""
-  ui[5]: ""
-  ui[6]: ""
-  ui[7]: ""
+  ui[0]: "sensor_amplitude[0]"
+  ui[1]: "sensor_amplitude[1]"
+  ui[2]: "sensor_amplitude[2]"
+  ui[3]: "sensor_amplitude[3]"
+  ui[4]: "sensor_amplitude[4]"
+  ui[5]: "sensor_amplitude[5]"
+  ui[6]: "sensor_amplitude[6]"
+  ui[7]: "sensor_amplitude[7]"
 
-  # Outputs
-  uo[0]: ""
-  uo[1]: ""
-  uo[2]: ""
-  uo[3]: ""
-  uo[4]: ""
-  uo[5]: ""
-  uo[6]: ""
-  uo[7]: ""
+  uo[0]: "alarm_tmr_voted"
+  uo[1]: "alarm_raw_a"
+  uo[2]: "tmr_mismatch_flag"
+  uo[3]: "spike_pulse_voted"
+  uo[4]: "v_mem_top4[0]"
+  uo[5]: "v_mem_top4[1]"
+  uo[6]: "v_mem_top4[2]"
+  uo[7]: "v_mem_top4[3]"
 
-  # Bidirectional pins
-  uio[0]: ""
-  uio[1]: ""
-  uio[2]: ""
-  uio[3]: ""
-  uio[4]: ""
-  uio[5]: ""
-  uio[6]: ""
-  uio[7]: ""
+  uio[0]: "ext_valid_async"
+  uio[1]: "cfg_delta_th[0]"
+  uio[2]: "cfg_delta_th[1]"
+  uio[3]: "cfg_delta_th[2]"
+  uio[4]: "cfg_delta_th[3]"
+  uio[5]: "cfg_leak_shift[0]"
+  uio[6]: "cfg_leak_shift[1]"
+  uio[7]: "cfg_alarm_th_sel"
 
-# Do not change!
 yaml_version: 6

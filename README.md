@@ -1,42 +1,21 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# Space Brain
 
-# Tiny Tapeout Verilog Project Template
+Space Brain is a Tiny Tapeout digital IP core for detecting vibration bursts in an unsigned 8-bit sensor stream. It uses a Delta encoder, a saturating leaky integrate-and-fire accumulator, and three state-scrubbed processing replicas.
 
-- [Read the documentation for project](docs/info.md)
+The [datasheet](docs/info.md) describes the pinout, source timing, and default test configuration. The [Tiny Tapeout workflow](.github/workflows/gds.yaml) targets SKY130 and runs the GDS build, precheck, and gate-level simulation.
 
-## What is Tiny Tapeout?
+## Local verification
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+With Python, Icarus Verilog, and VVP on your path, run the local checks.
 
-To learn more and get started, visit https://tinytapeout.com.
+```sh
+python -m pip install numpy matplotlib
+python sim/gen_vectors.py
+python scripts/run_seu_benchmark.py
+```
 
-## Set up your Verilog project
+The runner checks all 2,000 golden samples before starting the SEU sweep. It writes the functional VCD and benchmark outputs to `sim/`. Use the following command to check an extracted synthesis netlist for 17 distinct flip-flops in each replica.
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
-
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
-
-## Enable GitHub actions to build the results page
-
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
-
-## Resources
-
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
-
-## What next?
-
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+```sh
+python scripts/verify_tmr_netlist.py --expected-ffs 17 path/to/design.nl.v
+```

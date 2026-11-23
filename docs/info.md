@@ -1,20 +1,13 @@
-<!---
-
-This file is used to generate your project datasheet. Please fill in the information below and delete any unused
-sections.
-
-You can also include images in this folder and reference them in the markdown. Each image must be less than
-512 kb in size, and the combined size of all images must be less than 1 MB.
--->
-
 ## How it works
 
-Explain how your project works
+Space Brain detects bursts in unsigned 8-bit vibration samples. A two-flop synchronizer receives the asynchronous data-valid strobe and an edge detector captures the parallel sample. Each of three Delta/LIF replicas compares the current sample with the voted previous sample. A qualifying change adds 24 counts to the leaky, saturating membrane. The alarm is high when the membrane reaches the selected threshold. The next valid sample advances all replicas from the majority-voted state to repair a single-replica upset.
 
 ## How to test
 
-Explain how to use your project
+Apply a clock to `clk`, pulse active-low `rst_n`, and set the configuration on `uio[7:1]`. With `uio[7:1]` set to `7'h38`, the Delta threshold is 16 counts, the leak shift is 4, and the alarm threshold is 64. Drive the unsigned amplitude on `ui[7:0]` and raise `uio[0]`. Hold the data stable through the capture edge. The reference test uses a strobe high time of four clock cycles and 20 cycles between rising edges.
+
+Read the voted alarm on `uo[0]`, Replica A's raw alarm on `uo[1]`, replica disagreement on `uo[2]`, the voted Delta spike on `uo[3]`, and the top four bits of Replica A's membrane on `uo[7:4]`.
 
 ## External hardware
 
-List external hardware used in your project (e.g. PMOD, LED display, etc), if any
+Use an external digital pattern source or an ADC with logic that supplies the sample bus and valid strobe at the board's I/O voltage.
