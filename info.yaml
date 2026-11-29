@@ -5,7 +5,7 @@ project:
   description: "Triple-redundant event-driven vibration and fault detector"
   language: "Verilog"
   clock_hz: 50000000
-  tiles: "2x2"
+  tiles: "1x1"
   top_module: "tt_um_space_brain"
   source_files:
     - "async_sensor_capture.v"
