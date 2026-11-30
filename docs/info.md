@@ -14,7 +14,7 @@ Apply a clock to `clk`, pulse active-low `rst_n`, and set the configuration on `
 
 Read the voted alarm on `uo[0]`, Replica A's raw alarm on `uo[1]`, replica disagreement on `uo[2]`, the voted Delta spike on `uo[3]`, and the top four bits of Replica A's membrane on `uo[7:4]`. The spike is a pulse one clock period wide. `uo[1]` and `uo[7:4]` come from Replica A alone and are not voted.
 
-From reset, leak code `00` on `uio[6:5]` keeps the membrane at 48 or below, so it never alarms, and leak code `01` peaks at 96, below the 128 threshold. A membrane left high by another setting can still alarm for a few samples.
+From reset, the detector with leak code `00` (`uio[7:5]` set to `000`) keeps the membrane at 48 or below, so it never alarms, and leak code `01` on `uio[6:5]` peaks at 96, below the 128 threshold. A membrane left high by another setting can still alarm for a few samples.
 
 To watch the redundancy work, reset the chip and send these samples in order. Each step gives `uio_in` with the strobe low, then `ui_in`, then the `uo_out` to expect.
 
