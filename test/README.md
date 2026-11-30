@@ -8,7 +8,7 @@
 - a reset in the middle of a sample, and the first sample after reset,
 - the self-test sequence printed in the datasheet, and a walk of every membrane bit of every replica.
 
-Three more tests flip RTL registers and are skipped at gate level: every replica flip-flop bit upset at every clock offset of a sample period, the same bit upset in two replicas, and upsets in the shared capture path, which this revision does not mask.
+Two more tests flip RTL registers and are skipped at gate level: every flip-flop bit of the design upset at every clock offset of a sample period, and the same bit upset in two replicas.
 
 All tests use a 10 MHz test clock to allow settling in the SKY130 unit-delay cell models.
 

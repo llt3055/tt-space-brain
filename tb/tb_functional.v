@@ -64,7 +64,7 @@ module tb_functional;
             // The third rising edge captures the bundle. The fourth advances the replicas.
             repeat (STROBE_HIGH_CYCLES) @(posedge clk);
             #1;
-            if (dut.sensor_data_sync !== samples[sample_idx])
+            if (dut.sensor_data_sync_a !== samples[sample_idx])
                 $fatal(1, "Captured data differs at sample %0d", sample_idx);
             if (uo_out[2] !== 1'b0)
                 $fatal(1, "Unexpected TMR mismatch at sample %0d", sample_idx);
@@ -72,7 +72,7 @@ module tb_functional;
                 $fatal(1, "Bidirectional outputs active at sample %0d", sample_idx);
             $fwrite(csv_file, "%0d,%0d,%0d,%0d,%0d,%0d,%0d\n",
                     sample_idx, uo_out[0], uo_out[1], uo_out[3], uo_out[7:4],
-                    dut.sensor_data_sync, dut.tmr_v_mem_voted);
+                    dut.sensor_data_sync_a, dut.tmr_v_mem_voted);
 
             @(negedge clk);
             #3 uio_in[0] = 1'b0;

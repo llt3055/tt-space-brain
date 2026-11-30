@@ -282,12 +282,19 @@ def replica_flops(dut):
     return flops
 
 
-def shared_capture_flops(dut):
-    """(register, bit, name, kind) for the flip-flops of the one capture path all replicas share."""
-    scope = dut.user_project.u_sensor_capture
-    flops = [(getattr(scope, reg), 0, f"u_sensor_capture.{reg}", "shared")
-             for reg in ("sync_ff1", "sync_ff2", "sync_ff2_delayed", "sample_pulse")]
-    flops += [(scope.sensor_data_sync, bit, f"u_sensor_capture.sensor_data_sync[{bit}]", "shared") for bit in range(8)]
+def capture_flops(dut):
+    """(register, bit, name, kind) for every flip-flop bit of the three capture paths.
+
+    An upset in a synchronizer flop must be invisible: the vote inside each capture
+    path removes it. An upset in the other capture flops may make one replica take
+    a wrong step, which the voters then mask.
+    """
+    flops = []
+    for capture in ("u_capture_a", "u_capture_b", "u_capture_c"):
+        scope = getattr(dut.user_project, capture)
+        flops += [(getattr(scope, reg), 0, f"{capture}.{reg}", "sync") for reg in ("sync_ff1", "sync_ff2")]
+        flops += [(getattr(scope, reg), 0, f"{capture}.{reg}", "capture") for reg in ("sync_ff2_delayed", "sample_pulse")]
+        flops += [(scope.sensor_data_sync, bit, f"{capture}.sensor_data_sync[{bit}]", "capture") for bit in range(8)]
     return flops
 
 
@@ -344,9 +351,12 @@ async def campaign_pass(dut, periods, upsets, reference=None):
             assert voted == reference[clock], f"{where}wrong voted result at clock {clock}"
             if watch is None:
                 assert flag == 0, f"clock {clock}: mismatch flag high with no upset pending"
-            elif clock == watch[2]:
-                assert flag == 0, f"{watch[0]}: the replicas still disagree after the next sample"
-                watch = None
+            else:
+                if watch[1] == "sync":
+                    assert flag == 0, f"{watch[0]}: an upset in one synchronizer reached a replica"
+                if clock == watch[2]:
+                    assert flag == 0, f"{watch[0]}: the replicas still disagree after the next sample"
+                    watch = None
         seen.append(voted)
     return seen
 
@@ -364,20 +374,21 @@ def campaign_schedule(flops):
 
 @cocotb.test(skip=GL)
 async def test_single_upsets_are_masked(dut):
-    """Flip every replica flip-flop bit at every clock offset of a sample period.
+    """Flip every flip-flop bit of the design at every clock offset of a sample period.
 
     No voted output and no voted state may differ from a clean run on any clock,
-    the mismatch flag must rise at once, and the next sample must repair the replica.
+    and the replicas must agree again after the next sample. A replica upset must
+    raise the mismatch flag at once; a synchronizer upset must never raise it.
     """
-    flops = replica_flops(dut)
-    assert len(flops) == 51
+    flops = replica_flops(dut) + capture_flops(dut)
+    assert len(flops) == 87
     upsets, periods = campaign_schedule(flops)
     reference = await campaign_pass(dut, periods, {})
     alarms = {voted[0] & 1 for voted in reference}
     spikes = {(voted[0] >> 3) & 1 for voted in reference}
     assert alarms == {0, 1} and spikes == {0, 1}, "the campaign stimulus must exercise the alarm and the spike"
     await campaign_pass(dut, periods, upsets, reference)
-    dut._log.info(f"{len(upsets)} single upsets in {len(flops)} replica flip-flop bits: none changed a voted result")
+    dut._log.info(f"{len(upsets)} single upsets in {len(flops)} flip-flop bits: none changed a voted result")
 
 
 @cocotb.test(skip=GL)
@@ -399,43 +410,3 @@ async def test_double_upset_defeats_the_vote(dut):
     await FallingEdge(dut.clk)
     observed, _ = await send_and_check(dut, ref, 127, DEFAULT_CFG, high=4, period=8)
     assert (observed >> 2) & 1 == 0 and ref.v[0] > 127, "the next sample makes the wrong value unanimous"
-
-
-@cocotb.test(skip=GL)
-async def test_shared_capture_is_a_single_point(dut):
-    """Known limit of this revision: one capture path feeds all three replicas.
-
-    An upset in it reaches every replica alike, so it is not masked and the flag
-    stays low. This test counts how often that corrupts the voted state. It also
-    proves that the upset tests are able to see a corruption.
-    """
-    samples = (128, 168, 88, 168, 88, 168)
-    ref = RefModel()
-    for sample in samples:
-        ref.sample(sample, CAMPAIGN_CFG)
-    strobe_low = CAMPAIGN_CFG << 1
-    corrupted = runs = 0
-    first = True
-    for flop in shared_capture_flops(dut):
-        register, bit, name, _ = flop
-        for offset in range(CAMPAIGN_PERIOD):
-            await reset(dut, CAMPAIGN_CFG, start_clock=first)
-            first = False
-            flag_seen = 0
-            for clock in range(len(samples) * CAMPAIGN_PERIOD):
-                period, phase = divmod(clock, CAMPAIGN_PERIOD)
-                if phase == 0:
-                    dut.ui_in.value = samples[period]
-                    dut.uio_in.value = strobe_low | 1
-                elif phase == CAMPAIGN_HIGH:
-                    dut.uio_in.value = strobe_low
-                if period == 3 and phase == offset:
-                    register.value = int(register.value) ^ (1 << bit)
-                await FallingEdge(dut.clk)
-                flag_seen |= (int(dut.uo_out.value) >> 2) & 1
-            voted, _ = observe(dut)
-            runs += 1
-            corrupted += (voted[1], voted[2]) != (ref.v[0], ref.prev)
-            assert flag_seen == 0, f"{name}: a shared upset should not make the replicas disagree"
-    dut._log.info(f"shared capture path: {corrupted} of {runs} single upsets corrupted the voted state")
-    assert corrupted > 0, "upsets in the shared capture path should be visible; is the injection working?"

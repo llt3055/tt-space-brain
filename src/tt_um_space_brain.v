@@ -13,8 +13,9 @@ module tt_um_space_brain (
     wire [3:0] cfg_delta_th = uio_in[4:1];
     wire [1:0] cfg_leak_shift = uio_in[6:5];
     wire       cfg_alarm_th_sel = uio_in[7];
-    wire       sample_pulse;
-    wire [7:0] sensor_data_sync;
+    wire       sample_pulse_a, sample_pulse_b, sample_pulse_c;
+    wire [7:0] sensor_data_sync_a, sensor_data_sync_b, sensor_data_sync_c;
+    wire       sync_a, sync_b, sync_c;
 
     (* keep = "true", DONT_TOUCH = "TRUE" *) wire [7:0] v_mem_a, v_mem_b, v_mem_c;
     (* keep = "true", DONT_TOUCH = "TRUE" *) wire [7:0] prev_a, prev_b, prev_c;
@@ -26,16 +27,35 @@ module tt_um_space_brain (
     (* keep = "true", DONT_TOUCH = "TRUE" *) wire spike_mismatch, alarm_mismatch;
     (* keep = "true", DONT_TOUCH = "TRUE" *) wire tmr_mismatch_flag;
 
-    async_sensor_capture u_sensor_capture (
+    // One capture path per TMR domain. Only the synchronizer outputs cross domains.
+    (* keep_hierarchy = "yes", keep = "true", DONT_TOUCH = "TRUE" *)
+    async_sensor_capture u_capture_a (
         .clk(clk), .rst_n(rst_n), .ext_valid_async(ext_valid_async),
-        .sensor_data_async(ui_in), .sensor_data_sync(sensor_data_sync),
-        .sample_pulse(sample_pulse)
+        .sensor_data_async(ui_in), .peer_sync_1(sync_b), .peer_sync_2(sync_c),
+        .sync_ff2(sync_a), .sensor_data_sync(sensor_data_sync_a),
+        .sample_pulse(sample_pulse_a)
+    );
+
+    (* keep_hierarchy = "yes", keep = "true", DONT_TOUCH = "TRUE" *)
+    async_sensor_capture u_capture_b (
+        .clk(clk), .rst_n(rst_n), .ext_valid_async(ext_valid_async),
+        .sensor_data_async(ui_in), .peer_sync_1(sync_a), .peer_sync_2(sync_c),
+        .sync_ff2(sync_b), .sensor_data_sync(sensor_data_sync_b),
+        .sample_pulse(sample_pulse_b)
+    );
+
+    (* keep_hierarchy = "yes", keep = "true", DONT_TOUCH = "TRUE" *)
+    async_sensor_capture u_capture_c (
+        .clk(clk), .rst_n(rst_n), .ext_valid_async(ext_valid_async),
+        .sensor_data_async(ui_in), .peer_sync_1(sync_a), .peer_sync_2(sync_b),
+        .sync_ff2(sync_c), .sensor_data_sync(sensor_data_sync_c),
+        .sample_pulse(sample_pulse_c)
     );
 
     (* keep_hierarchy = "yes", keep = "true", DONT_TOUCH = "TRUE" *)
     event_lif_core u_core_a (
-        .clk(clk), .rst_n(rst_n), .sample_pulse(sample_pulse),
-        .sensor_data_sync(sensor_data_sync), .cfg_delta_th(cfg_delta_th),
+        .clk(clk), .rst_n(rst_n), .sample_pulse(sample_pulse_a),
+        .sensor_data_sync(sensor_data_sync_a), .cfg_delta_th(cfg_delta_th),
         .cfg_leak_shift(cfg_leak_shift), .cfg_alarm_th_sel(cfg_alarm_th_sel),
         .test_sel(cfg_delta_th[0]),
         .tmr_v_mem_voted(tmr_v_mem_voted), .tmr_prev_voted(tmr_prev_voted),
@@ -44,8 +64,8 @@ module tt_um_space_brain (
 
     (* keep_hierarchy = "yes", keep = "true", DONT_TOUCH = "TRUE" *)
     event_lif_core u_core_b (
-        .clk(clk), .rst_n(rst_n), .sample_pulse(sample_pulse),
-        .sensor_data_sync(sensor_data_sync), .cfg_delta_th(cfg_delta_th),
+        .clk(clk), .rst_n(rst_n), .sample_pulse(sample_pulse_b),
+        .sensor_data_sync(sensor_data_sync_b), .cfg_delta_th(cfg_delta_th),
         .cfg_leak_shift(cfg_leak_shift), .cfg_alarm_th_sel(cfg_alarm_th_sel),
         .test_sel(cfg_delta_th[1]),
         .tmr_v_mem_voted(tmr_v_mem_voted), .tmr_prev_voted(tmr_prev_voted),
@@ -54,8 +74,8 @@ module tt_um_space_brain (
 
     (* keep_hierarchy = "yes", keep = "true", DONT_TOUCH = "TRUE" *)
     event_lif_core u_core_c (
-        .clk(clk), .rst_n(rst_n), .sample_pulse(sample_pulse),
-        .sensor_data_sync(sensor_data_sync), .cfg_delta_th(cfg_delta_th),
+        .clk(clk), .rst_n(rst_n), .sample_pulse(sample_pulse_c),
+        .sensor_data_sync(sensor_data_sync_c), .cfg_delta_th(cfg_delta_th),
         .cfg_leak_shift(cfg_leak_shift), .cfg_alarm_th_sel(cfg_alarm_th_sel),
         .test_sel(cfg_delta_th[2]),
         .tmr_v_mem_voted(tmr_v_mem_voted), .tmr_prev_voted(tmr_prev_voted),
