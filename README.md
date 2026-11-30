@@ -1,8 +1,8 @@
 # Space Brain
 
-Space Brain is a Tiny Tapeout digital IP core for detecting vibration bursts in an unsigned 8-bit sensor stream. It uses a Delta encoder, a saturating leaky integrate-and-fire accumulator, and three state-scrubbed processing replicas.
+Space Brain is a Tiny Tapeout digital IP core for detecting vibration bursts in an unsigned 8-bit sensor stream. It uses a Delta encoder, a saturating leaky integrate-and-fire accumulator, and three state-scrubbed processing replicas. A self-test mode loads chosen replicas from the pins, so fault masking, the mismatch flag and repair can be shown on the bench.
 
-The [datasheet](docs/info.md) describes the pinout, source timing, and default test configuration. The [Tiny Tapeout workflow](.github/workflows/gds.yaml) targets SKY130 and runs the GDS build, precheck, and gate-level simulation.
+The [datasheet](docs/info.md) describes the pinout, source timing, default test configuration, and self-test sequence. The [Tiny Tapeout workflow](.github/workflows/gds.yaml) targets SKY130 and runs the GDS build, precheck, and gate-level simulation. The cocotb tests in [`test/`](test/README.md) run at RTL and on the routed netlist.
 
 ## Local verification
 

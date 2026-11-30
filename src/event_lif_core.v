@@ -7,6 +7,7 @@ module event_lif_core (
     input  wire [3:0] cfg_delta_th,
     input  wire [1:0] cfg_leak_shift,
     input  wire       cfg_alarm_th_sel,
+    input  wire       test_sel,
     input  wire [7:0] tmr_v_mem_voted,
     input  wire [7:0] tmr_prev_voted,
     (* keep = "true", DONT_TOUCH = "TRUE" *) output reg [7:0] prev_sample,
@@ -31,17 +32,26 @@ module event_lif_core (
     wire [7:0] alarm_th = cfg_alarm_th_sel ? 8'd128 : 8'd64;
     assign alarm = v_mem >= alarm_th;
 
+    // Self-test mode: leak shift code 0 with the 128 threshold can never alarm
+    // from reset, so that code is reused. Each replica decodes it locally.
+    wire       test_mode = cfg_alarm_th_sel & (cfg_leak_shift == 2'b00);
+
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             prev_sample <= 8'h00;
             v_mem <= 8'h00;
             spike <= 1'b0;
         end else begin
-            spike <= sample_pulse & spike_next;
+            spike <= sample_pulse & spike_next & ~test_mode;
             if (sample_pulse) begin
-                // All replicas advance from the majority state on each valid sample.
-                prev_sample <= sensor_data_sync;
-                v_mem <= v_next;
+                if (!test_mode) begin
+                    // All replicas advance from the majority state on each valid sample.
+                    prev_sample <= sensor_data_sync;
+                    v_mem <= v_next;
+                end else if (test_sel) begin
+                    // Self-test: only a selected replica loads the sample into its membrane.
+                    v_mem <= sensor_data_sync;
+                end
             end
         end
     end

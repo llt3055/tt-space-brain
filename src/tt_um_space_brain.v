@@ -37,6 +37,7 @@ module tt_um_space_brain (
         .clk(clk), .rst_n(rst_n), .sample_pulse(sample_pulse),
         .sensor_data_sync(sensor_data_sync), .cfg_delta_th(cfg_delta_th),
         .cfg_leak_shift(cfg_leak_shift), .cfg_alarm_th_sel(cfg_alarm_th_sel),
+        .test_sel(cfg_delta_th[0]),
         .tmr_v_mem_voted(tmr_v_mem_voted), .tmr_prev_voted(tmr_prev_voted),
         .prev_sample(prev_a), .v_mem(v_mem_a), .spike(spike_a), .alarm(alarm_raw_a)
     );
@@ -46,6 +47,7 @@ module tt_um_space_brain (
         .clk(clk), .rst_n(rst_n), .sample_pulse(sample_pulse),
         .sensor_data_sync(sensor_data_sync), .cfg_delta_th(cfg_delta_th),
         .cfg_leak_shift(cfg_leak_shift), .cfg_alarm_th_sel(cfg_alarm_th_sel),
+        .test_sel(cfg_delta_th[1]),
         .tmr_v_mem_voted(tmr_v_mem_voted), .tmr_prev_voted(tmr_prev_voted),
         .prev_sample(prev_b), .v_mem(v_mem_b), .spike(spike_b), .alarm(alarm_b)
     );
@@ -55,6 +57,7 @@ module tt_um_space_brain (
         .clk(clk), .rst_n(rst_n), .sample_pulse(sample_pulse),
         .sensor_data_sync(sensor_data_sync), .cfg_delta_th(cfg_delta_th),
         .cfg_leak_shift(cfg_leak_shift), .cfg_alarm_th_sel(cfg_alarm_th_sel),
+        .test_sel(cfg_delta_th[2]),
         .tmr_v_mem_voted(tmr_v_mem_voted), .tmr_prev_voted(tmr_prev_voted),
         .prev_sample(prev_c), .v_mem(v_mem_c), .spike(spike_c), .alarm(alarm_c)
     );

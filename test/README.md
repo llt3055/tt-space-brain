@@ -5,7 +5,10 @@
 - the reference model against the golden vectors,
 - every configuration code, with samples one below, exactly at and one above each Delta threshold,
 - the strobe and data timing limits given in the datasheet,
-- a reset in the middle of a sample, and the first sample after reset.
+- a reset in the middle of a sample, and the first sample after reset,
+- the self-test sequence printed in the datasheet, and a walk of every membrane bit of every replica.
+
+Three more tests flip RTL registers and are skipped at gate level: every replica flip-flop bit upset at every clock offset of a sample period, the same bit upset in two replicas, and upsets in the shared capture path, which this revision does not mask.
 
 All tests use a 10 MHz test clock to allow settling in the SKY130 unit-delay cell models.
 
