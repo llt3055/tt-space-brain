@@ -1,3 +1,4 @@
+`default_nettype none
 module event_lif_core (
     input  wire       clk,
     input  wire       rst_n,
@@ -45,3 +46,4 @@ module event_lif_core (
         end
     end
 endmodule
+`default_nettype wire

@@ -1,6 +1,13 @@
 # Space Brain Tiny Tapeout tests
 
-The cocotb test replays all 2,000 golden samples from `sim/` and checks the public output and bidirectional pins for each valid sample. It uses a 10 MHz test clock to allow settling in the SKY130 unit-delay cell models.
+`test.py` replays all 2,000 golden samples from `sim/` and checks the public output and bidirectional pins for each valid sample. `test_v11.py` adds pin-level tests that compare the design with the pure-Python reference model in `ref_model.py`:
+
+- the reference model against the golden vectors,
+- every configuration code, with samples one below, exactly at and one above each Delta threshold,
+- the strobe and data timing limits given in the datasheet,
+- a reset in the middle of a sample, and the first sample after reset.
+
+All tests use a 10 MHz test clock to allow settling in the SKY130 unit-delay cell models.
 
 ## RTL simulation
 

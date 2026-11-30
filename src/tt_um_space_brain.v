@@ -1,3 +1,4 @@
+`default_nettype none
 module tt_um_space_brain (
     input  wire [7:0] ui_in,
     output wire [7:0] uo_out,
@@ -93,3 +94,4 @@ module tt_um_space_brain (
     assign uio_oe = 8'h00;
     wire _unused = &{ena, 1'b0};
 endmodule
+`default_nettype wire

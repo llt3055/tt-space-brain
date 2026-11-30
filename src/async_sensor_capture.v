@@ -1,3 +1,4 @@
+`default_nettype none
 module async_sensor_capture (
     input  wire       clk,
     input  wire       rst_n,
@@ -29,3 +30,4 @@ module async_sensor_capture (
         end
     end
 endmodule
+`default_nettype wire

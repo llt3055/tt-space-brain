@@ -1,3 +1,4 @@
+`default_nettype none
 module tmr_voter #(
     parameter WIDTH = 1
 ) (
@@ -10,3 +11,4 @@ module tmr_voter #(
     assign out = (a & b) | (b & c) | (a & c);
     assign mismatch = (|(a ^ b)) | (|(b ^ c));
 endmodule
+`default_nettype wire
